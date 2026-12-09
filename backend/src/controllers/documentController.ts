@@ -2,6 +2,7 @@ import type { Request, Response } from 'express';
 import { Types } from 'mongoose';
 import { Document, DOCUMENT_CATEGORIES } from '../models/Document.js';
 import { recordActivity } from '../services/activityLog.js';
+import { notifyDocumentAdded } from '../services/notificationService.js';
 import {
   normalizeDocumentFiles,
   primaryFileFields,
@@ -132,6 +133,14 @@ export const createDocument = asyncHandler(async (req: Request, res: Response) =
     entityType: 'document',
     entityId: String(created._id),
     meta: { category: created.category, fileCount: files.length },
+  });
+
+  void notifyDocumentAdded({
+    userId: req.user!.id,
+    documentId: String(created._id),
+    title: created.title,
+    category: created.category,
+    fileCount: files.length,
   });
 
   res.status(201).json({

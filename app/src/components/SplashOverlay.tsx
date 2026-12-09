@@ -10,11 +10,11 @@ import Animated, {
 import { fonts } from '@/theme';
 import { EASE_OUT } from '@/theme/animations';
 
-const BRAND_TEAL = '#0F766E';
+const BRAND_PRIMARY = '#604183';
 const MIN_VISIBLE_MS = 750;
 
 /**
- * Animated full-screen splash overlay matching app.json (#0F766E)
+ * Animated full-screen splash overlay matching app.json (#604183)
  * for a seamless, flash-free native-to-JS handoff on iOS, Android, and Expo Go.
  */
 export function SplashOverlay({
@@ -108,7 +108,7 @@ const styles = StyleSheet.create({
     right: 0,
     bottom: 0,
     left: 0,
-    backgroundColor: BRAND_TEAL,
+    backgroundColor: BRAND_PRIMARY,
     alignItems: 'center',
     justifyContent: 'center',
     zIndex: 9999,

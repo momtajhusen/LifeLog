@@ -10,6 +10,7 @@ import { assetsRouter } from './routes/assets.js';
 import { activityRouter } from './routes/activity.js';
 import { documentsRouter } from './routes/documents.js';
 import { plansRouter } from './routes/plans.js';
+import { pushTokensRouter } from './routes/pushTokens.js';
 
 export function createApp() {
   const app = express();
@@ -43,6 +44,7 @@ export function createApp() {
   app.use('/api/v1/notifications', activityRouter);
   app.use('/api/v1/documents', documentsRouter);
   app.use('/api/v1/plans', plansRouter);
+  app.use('/api/v1/push-tokens', pushTokensRouter);
 
   app.use(errorHandler);
   return app;

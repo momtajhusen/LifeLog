@@ -1,6 +1,7 @@
 import type { Request, Response } from 'express';
 import { Types } from 'mongoose';
 import { Plan, PLAN_CATEGORIES } from '../models/Plan.js';
+import { checkPlanMilestones } from '../services/notificationService.js';
 import { asyncHandler } from '../utils/asyncHandler.js';
 import { AppError } from '../utils/errors.js';
 
@@ -132,6 +133,8 @@ export const createPlan = asyncHandler(async (req: Request, res: Response) => {
     contributions,
   });
 
+  void checkPlanMilestones(created.toObject());
+
   res.status(201).json({
     success: true,
     data: { plan: serialize(created.toObject() as Record<string, unknown>) },
@@ -170,6 +173,7 @@ export const updatePlan = asyncHandler(async (req: Request, res: Response) => {
   }
 
   await existing.save();
+  void checkPlanMilestones(existing.toObject());
 
   res.json({
     success: true,
@@ -201,6 +205,7 @@ export const contributePlan = asyncHandler(async (req: Request, res: Response) =
   }
 
   await existing.save();
+  void checkPlanMilestones(existing.toObject());
 
   res.json({
     success: true,

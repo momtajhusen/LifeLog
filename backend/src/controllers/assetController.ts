@@ -8,6 +8,7 @@ import {
   validateCustomValues,
 } from '../services/customValues.js';
 import { recordActivity } from '../services/activityLog.js';
+import { notifyAssetAdded } from '../services/notificationService.js';
 import {
   deleteDocumentsForAsset,
   syncAssetAttachmentsToDocuments,
@@ -163,6 +164,13 @@ export const createAsset = asyncHandler(async (req: Request, res: Response) => {
     entityType: 'asset',
     entityId: String(created._id),
     meta: { typeKey: type.key, status: created.status },
+  });
+
+  void notifyAssetAdded({
+    userId: req.user!.id,
+    assetId: String(created._id),
+    name: created.name,
+    valuePaisa: created.currentValuePaisa ?? created.costPaisa ?? null,
   });
 
   if ((created.attachments?.length ?? 0) > 0) {

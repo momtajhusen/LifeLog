@@ -2,11 +2,13 @@ import { connectDb } from './config/db.js';
 import { getEnv } from './config/env.js';
 import { createApp } from './app.js';
 import { seedAssetTypes } from './seeds/seedAssetTypes.js';
+import { startNotificationScheduler } from './services/notificationService.js';
 
 async function boot() {
   const env = getEnv();
   await connectDb();
   await seedAssetTypes();
+  startNotificationScheduler();
 
   const app = createApp();
   app.listen(env.PORT, () => {

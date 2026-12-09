@@ -20,8 +20,9 @@
     },
     "android": {
       "package": "com.lifelog.app",
+      "googleServicesFile": "./android/app/google-services.json",
       "adaptiveIcon": {
-        "backgroundColor": "#0F766E",
+        "backgroundColor": "#604183",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
         "backgroundImage": "./assets/images/android-icon-background.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
@@ -32,7 +33,8 @@
         "CAMERA",
         "READ_MEDIA_IMAGES",
         "ACCESS_COARSE_LOCATION",
-        "ACCESS_FINE_LOCATION"
+        "ACCESS_FINE_LOCATION",
+        "POST_NOTIFICATIONS"
       ]
     },
     "web": {
@@ -49,7 +51,7 @@
         {
           "image": "./assets/images/splash-icon.png",
           "resizeMode": "contain",
-          "backgroundColor": "#0F766E",
+          "backgroundColor": "#604183",
           "imageWidth": 180,
           "dark": {
             "image": "./assets/images/splash-icon.png",
@@ -78,13 +80,14 @@
         {
           "locationWhenInUsePermission": "Allow LifeLog to use your location for land parcels."
         }
-      ]
+      ],
+      "expo-notifications"
     ],
     "experiments": {
       "typedRoutes": true
     },
     "extra": {
-      "apiUrl": "http://127.0.0.1:4100/api/v1",
+      "apiUrl": "http://148.230.67.252:4100/api/v1",
       "eas": {
         "projectId": "local-lifelog"
       }

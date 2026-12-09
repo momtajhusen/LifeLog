@@ -8,3 +8,5 @@ coverage/
 uploads/
 tmp/
 .mongodb-binaries/
+config/firebase-service-account.json
+*firebase-adminsdk*.json

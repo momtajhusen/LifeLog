@@ -18,11 +18,18 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { ImageCropHost } from '@/components/ImageCropModal';
 import { SplashOverlay } from '@/components/SplashOverlay';
 import { useAppLock } from '@/hooks/useAppLock';
+import {
+  configureForegroundNotifications,
+  registerForPushNotificationsAsync,
+  subscribePushNotificationListeners,
+} from '@/services/pushNotifications';
 import { useAuthStore } from '@/stores/authStore';
 import { useLockStore } from '@/stores/lockStore';
 import { ThemeProvider, useTheme } from '@/theme';
 
 export { ErrorBoundary } from 'expo-router';
+
+configureForegroundNotifications();
 
 void SplashScreen.preventAutoHideAsync();
 if (Constants.executionEnvironment !== 'storeClient') {
@@ -40,6 +47,8 @@ function ThemedRoot() {
   const hydrateAuth = useAuthStore((s) => s.hydrate);
   const hydratePin = useLockStore((s) => s.hydratePinFlag);
   const hydrated = useAuthStore((s) => s.hydrated);
+  const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
+  const isLocked = useLockStore((s) => s.isLocked);
   const nativeHidden = useRef(false);
   useAppLock();
 
@@ -48,6 +57,12 @@ function ThemedRoot() {
       await Promise.all([hydrateAuth(), hydratePin()]);
     })();
   }, [hydrateAuth, hydratePin]);
+
+  useEffect(() => {
+    if (!hydrated || !isAuthenticated || isLocked) return;
+    void registerForPushNotificationsAsync();
+    return subscribePushNotificationListeners();
+  }, [hydrated, isAuthenticated, isLocked]);
 
   const hideNativeSplash = useCallback(() => {
     if (nativeHidden.current) return;
