@@ -20,7 +20,7 @@
     },
     "android": {
       "package": "com.lifelog.app",
-      "googleServicesFile": "./android/app/google-services.json",
+      "googleServicesFile": "./google-services.json",
       "adaptiveIcon": {
         "backgroundColor": "#604183",
         "foregroundImage": "./assets/images/android-icon-foreground.png",

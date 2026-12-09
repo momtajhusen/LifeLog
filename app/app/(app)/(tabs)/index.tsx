@@ -45,11 +45,6 @@ export default function DashboardScreen() {
   const { colors, typography, shadows } = useTheme();
   const styles = useMemo(() => makeStyles(colors, shadows), [colors, shadows]);
 
-  const [selectedAssetType, setSelectedAssetType] = useState<string | null>(null);
-  const [selectedDocCategory, setSelectedDocCategory] = useState<DocumentCategory | null>(
-    null,
-  );
-
   const assetsQ = useQuery({
     queryKey: ['assets', { limit: 100 }],
     queryFn: () => listAssets({ limit: 100 }),
@@ -159,10 +154,6 @@ export default function DashboardScreen() {
     );
   }
 
-  const expandedDocList = selectedDocCategory
-    ? docsByCategory.get(selectedDocCategory) ?? []
-    : [];
-
   return (
     <Screen scroll safeBottom={false} refreshing={refreshing} onRefresh={onRefresh}>
       {/* Hero Net Worth */}
@@ -244,98 +235,54 @@ export default function DashboardScreen() {
             <Empty title="No active assets" icon="inventory-2" />
           </Card>
         ) : (
-          <View style={{ gap: space.sm }}>
+          <View style={styles.assetGrid}>
             {byType.map(([key, data]) => {
               const pct = totalValue > 0 ? Math.round((data.value / totalValue) * 100) : 0;
-              const isOpen = selectedAssetType === key;
               return (
-                <Card key={key} style={{ padding: space.md }}>
-                  <Pressable
-                    onPress={() => setSelectedAssetType(isOpen ? null : key)}
-                    style={({ pressed }) => [pressed && { opacity: 0.9 }]}
+                <Pressable
+                  key={key}
+                  onPress={() =>
+                    router.push({
+                      pathname: '/(app)/(tabs)/assets',
+                      params: { typeKey: key },
+                    })
+                  }
+                  style={({ pressed }) => [
+                    styles.assetTile,
+                    pressed && { opacity: 0.9 },
+                  ]}
+                >
+                  <View style={styles.assetTileTop}>
+                    <IconBubble name={typeIcon(key)} size="sm" tone="primary" />
+                    <View style={styles.assetPctPill}>
+                      <Text style={styles.assetPctText}>{pct}%</Text>
+                    </View>
+                  </View>
+                  <Text style={styles.catTitle} numberOfLines={1}>
+                    {typeLabel(key)}
+                  </Text>
+                  <Text style={typography.caption} numberOfLines={1}>
+                    {data.count} {data.count === 1 ? 'asset' : 'assets'}
+                  </Text>
+                  <Text
+                    style={styles.assetTileAmount}
+                    numberOfLines={1}
+                    adjustsFontSizeToFit
+                    minimumFontScale={0.75}
                   >
-                    <View style={styles.catRow}>
-                      <IconBubble name={typeIcon(key)} size="sm" tone="primary" />
-                      <View style={{ flex: 1, minWidth: 0 }}>
-                        <Text style={styles.catTitle} numberOfLines={1}>
-                          {typeLabel(key)}
-                        </Text>
-                        <Text style={typography.caption} numberOfLines={1}>
-                          {data.count} {data.count === 1 ? 'asset' : 'assets'} · {pct}%
-                        </Text>
-                      </View>
-                      <View style={{ alignItems: 'flex-end', flexShrink: 0 }}>
-                        <Text style={styles.catAmount} numberOfLines={1}>
-                          {formatNpr(data.value)}
-                        </Text>
-                        <Icon
-                          name={isOpen ? 'expand-less' : 'expand-more'}
-                          size={18}
-                          color={colors.muted}
-                        />
-                      </View>
-                    </View>
-
-                    <View style={styles.progressTrack}>
-                      <View style={[styles.progressFill, { width: `${pct}%` }]} />
-                    </View>
-                  </Pressable>
-
-                  {isOpen ? (
-                    <View style={styles.drillList}>
-                      {data.items.map((a, idx) => (
-                        <Pressable
-                          key={a._id}
-                          onPress={() => router.push(`/(app)/asset/${a._id}`)}
-                          style={({ pressed }) => [
-                            styles.drillRow,
-                            idx > 0 && styles.drillBorder,
-                            pressed && { opacity: 0.85 },
-                          ]}
-                        >
-                          <AssetThumb
-                            typeKey={a.typeKey}
-                            attachments={a.attachments}
-                            size="sm"
-                          />
-                          <View style={{ flex: 1, minWidth: 0 }}>
-                            <Text style={styles.drillTitle} numberOfLines={1}>
-                              {a.name}
-                            </Text>
-                            <Text style={typography.caption} numberOfLines={1}>
-                              {a.owners?.[0]?.name || 'Family'}
-                            </Text>
-                          </View>
-                          <Text style={styles.drillValue} numberOfLines={1}>
-                            {formatNpr(a.currentValuePaisa)}
-                          </Text>
-                          <Icon name="chevron-right" size={18} color={colors.muted} />
-                        </Pressable>
-                      ))}
-                      <Pressable
-                        onPress={() =>
-                          router.push({
-                            pathname: '/(app)/(tabs)/assets',
-                            params: { typeKey: key },
-                          })
-                        }
-                        style={styles.drillFooter}
-                      >
-                        <Text style={styles.seeAll}>
-                          Open {typeLabel(key)} in Assets
-                        </Text>
-                        <Icon name="arrow-forward" size={14} color={colors.primary} />
-                      </Pressable>
-                    </View>
-                  ) : null}
-                </Card>
+                    {formatNpr(data.value)}
+                  </Text>
+                  <View style={styles.progressTrack}>
+                    <View style={[styles.progressFill, { width: `${pct}%` }]} />
+                  </View>
+                </Pressable>
               );
             })}
           </View>
         )}
       </AnimatedSection>
 
-      {/* 2. Documents by Category (tap category → tap document) */}
+      {/* 2. Documents by Category (tap category → open Documents filtered to category) */}
       <AnimatedSection index={2} style={styles.section}>
         <View style={styles.sectionHead}>
           <SectionLabel>Documents by category</SectionLabel>
@@ -352,24 +299,21 @@ export default function DashboardScreen() {
             DEFAULT_DOC_CATEGORY_ORDER,
           ).map((cat) => {
             const count = docCounts[cat.key] ?? docsByCategory.get(cat.key)?.length ?? 0;
-            const activeCat = selectedDocCategory === cat.key;
             return (
               <Pressable
                 key={cat.key}
                 onPress={() =>
-                  setSelectedDocCategory(activeCat ? null : cat.key)
+                  router.push({
+                    pathname: '/(app)/(tabs)/documents',
+                    params: { category: cat.key },
+                  })
                 }
                 style={({ pressed }) => [
                   styles.docTile,
-                  activeCat && styles.docTileActive,
                   pressed && { opacity: 0.9 },
                 ]}
               >
-                <IconBubble
-                  name={cat.icon}
-                  size="sm"
-                  tone={activeCat ? 'primary' : 'muted'}
-                />
+                <IconBubble name={cat.icon} size="sm" tone="primary" />
                 <View style={{ flex: 1, minWidth: 0 }}>
                   <Text style={styles.docTileLabel} numberOfLines={1}>
                     {cat.label}
@@ -378,68 +322,11 @@ export default function DashboardScreen() {
                     {count} {count === 1 ? 'doc' : 'docs'}
                   </Text>
                 </View>
+                <Icon name="chevron-right" size={16} color={colors.subtle} />
               </Pressable>
             );
           })}
         </View>
-
-        {selectedDocCategory ? (
-          <Card style={{ marginTop: space.sm, padding: space.md }}>
-            <View style={styles.sectionHead}>
-              <Text style={styles.catTitle}>
-                {DOC_CATEGORIES.find((c) => c.key === selectedDocCategory)?.label} documents
-              </Text>
-              <Pressable
-                onPress={() =>
-                  router.push({
-                    pathname: '/(app)/(tabs)/documents',
-                    params: { category: selectedDocCategory },
-                  })
-                }
-              >
-                <Text style={styles.seeAll}>Open tab</Text>
-              </Pressable>
-            </View>
-
-            {expandedDocList.length === 0 ? (
-              <Text style={[typography.caption, { marginTop: space.sm }]}>
-                No documents in this category yet.
-              </Text>
-            ) : (
-              <View style={{ marginTop: space.xs }}>
-                {expandedDocList.map((doc, idx) => (
-                  <Pressable
-                    key={doc._id}
-                    onPress={() => router.push(`/(app)/documents/${doc._id}`)}
-                    style={({ pressed }) => [
-                      styles.drillRow,
-                      idx > 0 && styles.drillBorder,
-                      pressed && { opacity: 0.85 },
-                    ]}
-                  >
-                    <IconBubble
-                      name={
-                        doc.mimeType?.includes('pdf') ? 'picture-as-pdf' : 'description'
-                      }
-                      size="sm"
-                      tone="muted"
-                    />
-                    <View style={{ flex: 1, minWidth: 0 }}>
-                      <Text style={styles.drillTitle} numberOfLines={1}>
-                        {doc.title}
-                      </Text>
-                      <Text style={typography.caption} numberOfLines={1}>
-                        {doc.fileCount ?? 1}{' '}
-                        {(doc.fileCount ?? 1) === 1 ? 'file' : 'files'}
-                      </Text>
-                    </View>
-                    <Icon name="chevron-right" size={18} color={colors.muted} />
-                  </Pressable>
-                ))}
-              </View>
-            )}
-          </Card>
-        ) : null}
       </AnimatedSection>
 
       {/* 3. Plans & Trip Goals */}
@@ -776,13 +663,52 @@ function makeStyles(colors: ColorTokens, shadows: ShadowTokens) {
       borderTopWidth: 1,
       borderTopColor: colors.border,
     },
+    assetGrid: {
+      flexDirection: 'row' as const,
+      flexWrap: 'wrap' as const,
+      justifyContent: 'space-between' as const,
+      rowGap: space.sm,
+    },
+    assetTile: {
+      width: '48.5%' as unknown as number,
+      padding: space.md,
+      borderRadius: radius.xl,
+      backgroundColor: colors.surface,
+      borderWidth: 1,
+      borderColor: colors.border,
+      ...shadows.shadowCard,
+    },
+    assetTileTop: {
+      flexDirection: 'row' as const,
+      alignItems: 'center' as const,
+      justifyContent: 'space-between' as const,
+      marginBottom: space.sm,
+    },
+    assetPctPill: {
+      paddingHorizontal: 8,
+      paddingVertical: 3,
+      borderRadius: radius.full,
+      backgroundColor: colors.primarySoft,
+    },
+    assetPctText: {
+      fontFamily: fonts.bold,
+      fontSize: 11,
+      color: colors.primaryInk,
+    },
+    assetTileAmount: {
+      fontFamily: fonts.extrabold,
+      fontSize: 15,
+      color: colors.ink,
+      marginTop: space.xs,
+    },
     docGrid: {
       flexDirection: 'row' as const,
       flexWrap: 'wrap' as const,
-      gap: space.sm,
+      justifyContent: 'space-between' as const,
+      rowGap: space.sm,
     },
     docTile: {
-      width: '48%' as unknown as number,
+      width: '48.5%' as unknown as number,
       flexDirection: 'row' as const,
       alignItems: 'center' as const,
       gap: space.sm,

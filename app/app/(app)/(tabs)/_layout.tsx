@@ -56,9 +56,9 @@ export default function TabsLayout() {
       <Tabs.Screen
         name="index"
         options={{
-          title: 'Home',
+          title: 'Dashboard',
           tabBarIcon: ({ color, size, focused }) => (
-            <AnimatedTabIcon name="home" color={String(color)} size={size} focused={focused} />
+            <AnimatedTabIcon name="dashboard" color={String(color)} size={size} focused={focused} />
           ),
         }}
       />
@@ -85,7 +85,12 @@ export default function TabsLayout() {
         options={{
           title: 'Plans',
           tabBarIcon: ({ color, size, focused }) => (
-            <AnimatedTabIcon name="savings" color={String(color)} size={size} focused={focused} />
+            <AnimatedTabIcon
+              name="flag"
+              color={String(color)}
+              size={Math.max(20, size - 2)}
+              focused={focused}
+            />
           ),
         }}
       />

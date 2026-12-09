@@ -3,6 +3,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
 import { Alert, View } from 'react-native';
 import { getPlan, listPlans, updatePlan } from '@/api/plans';
+import { DatePickerField } from '@/components/DatePickerField';
 import { Button, Card, Empty, Field, Label, Loading, Screen, SelectField } from '@/components/ui';
 import { space } from '@/theme';
 import type { PlanCategory, PlanStatus } from '@/types/api';
@@ -191,11 +192,11 @@ export default function EditPlanScreen() {
         </View>
 
         <Label compact>Target date (optional)</Label>
-        <Field
-          leadingIcon="event"
-          placeholder="YYYY-MM-DD"
+        <DatePickerField
           value={targetDate}
-          onChangeText={setTargetDate}
+          onChange={setTargetDate}
+          placeholder="Select target date"
+          title="Target date"
         />
 
         <Label compact>Notes (optional)</Label>

@@ -146,9 +146,8 @@ function makeStyles(colors: ColorTokens) {
       gap: space.sm,
     },
     key: {
-      flex: 1,
-      aspectRatio: 1.35,
-      maxHeight: 64,
+      width: '100%' as unknown as number,
+      height: 62,
       borderRadius: radius.xl,
       alignItems: 'center' as const,
       justifyContent: 'center' as const,
@@ -166,8 +165,7 @@ function makeStyles(colors: ColorTokens) {
     },
     keyGhost: {
       flex: 1,
-      aspectRatio: 1.35,
-      maxHeight: 64,
+      height: 62,
     },
     keyText: {
       fontFamily: fonts.bold,

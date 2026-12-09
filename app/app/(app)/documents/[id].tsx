@@ -72,43 +72,70 @@ export default function DocumentDetailScreen() {
       refreshing={docQ.isRefetching && Boolean(docQ.data)}
       onRefresh={() => void docQ.refetch()}
     >
-      <View
-        style={{
-          flexDirection: 'row',
-          alignItems: 'center',
-          gap: space.md,
-          marginBottom: space.md,
-        }}
-      >
-        <IconBubble
-          name={files.some((f) => f.mimeType?.includes('pdf')) ? 'picture-as-pdf' : 'description'}
-          size="md"
-          tone="primary"
-        />
-        <View style={{ flex: 1, minWidth: 0 }}>
-          <Text style={typography.h2} numberOfLines={2}>
-            {doc.title}
-          </Text>
-          <Text style={[typography.caption, { marginTop: 2 }]} numberOfLines={1}>
-            {files.length} file{files.length === 1 ? '' : 's'}
-            {doc.updatedAt ? ` · ${formatBothCalendars(doc.updatedAt)}` : ''}
-          </Text>
+      <View style={{ marginBottom: space.md }}>
+        <View
+          style={{
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: space.md,
+          }}
+        >
+          <IconBubble
+            name={files.some((f) => f.mimeType?.includes('pdf')) ? 'picture-as-pdf' : 'description'}
+            size="md"
+            tone="primary"
+          />
+          <View style={{ flex: 1, minWidth: 0 }}>
+            <Text
+              style={[typography.h2, { fontSize: 20, lineHeight: 26 }]}
+              numberOfLines={2}
+              adjustsFontSizeToFit
+              minimumFontScale={0.85}
+            >
+              {doc.title}
+            </Text>
+            <Text style={[typography.caption, { marginTop: 2 }]} numberOfLines={1}>
+              {files.length} file{files.length === 1 ? '' : 's'}
+              {doc.updatedAt ? ` · ${formatBothCalendars(doc.updatedAt)}` : ''}
+            </Text>
+          </View>
         </View>
 
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 2 }}>
+        <View
+          style={{
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: space.xs,
+            marginTop: space.md,
+          }}
+        >
           {files.length > 0 ? (
-            <IconButton
-              name="visibility"
-              tone="primary"
-              accessibilityLabel="View"
+            <Pressable
               onPress={() => openViewer(0)}
-            />
+              accessibilityLabel="View"
+              style={({ pressed }) => [
+                {
+                  flex: 1,
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  gap: 5,
+                  paddingVertical: 9,
+                  borderRadius: radius.md,
+                  backgroundColor: colors.primary,
+                },
+                pressed && { opacity: 0.9 },
+              ]}
+            >
+              <Icon name="visibility" size={16} color={colors.onPrimary} />
+              <Text style={{ fontFamily: fonts.semibold, fontSize: 12, color: colors.onPrimary }}>
+                View
+              </Text>
+            </Pressable>
           ) : null}
+
           {files[0]?.uri ? (
-            <IconButton
-              name="download"
-              tone="muted"
-              accessibilityLabel="Download"
+            <Pressable
               onPress={() =>
                 void downloadVaultFile({
                   uri: files[0]?.uri,
@@ -116,26 +143,84 @@ export default function DocumentDetailScreen() {
                   mimeType: files[0]?.mimeType,
                 })
               }
-            />
+              accessibilityLabel="Download"
+              style={({ pressed }) => [
+                {
+                  flex: 1,
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  gap: 5,
+                  paddingVertical: 9,
+                  borderRadius: radius.md,
+                  backgroundColor: colors.surface,
+                  borderWidth: 1,
+                  borderColor: colors.border,
+                },
+                pressed && { opacity: 0.9 },
+              ]}
+            >
+              <Icon name="download" size={16} color={colors.primary} />
+              <Text style={{ fontFamily: fonts.semibold, fontSize: 12, color: colors.ink }}>
+                Save
+              </Text>
+            </Pressable>
           ) : null}
-          <IconButton
-            name="edit"
-            tone="muted"
-            accessibilityLabel="Edit"
+
+          <Pressable
             onPress={() => router.push(`/(app)/documents/edit/${doc._id}`)}
-          />
-          {remove.isPending ? (
-            <View style={{ width: 40, height: 40, alignItems: 'center', justifyContent: 'center' }}>
+            accessibilityLabel="Edit"
+            style={({ pressed }) => [
+              {
+                flex: 1,
+                flexDirection: 'row',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: 5,
+                paddingVertical: 9,
+                borderRadius: radius.md,
+                backgroundColor: colors.surface,
+                borderWidth: 1,
+                borderColor: colors.border,
+              },
+              pressed && { opacity: 0.9 },
+            ]}
+          >
+            <Icon name="edit" size={16} color={colors.primary} />
+            <Text style={{ fontFamily: fonts.semibold, fontSize: 12, color: colors.ink }}>
+              Edit
+            </Text>
+          </Pressable>
+
+          <Pressable
+            onPress={confirmDelete}
+            disabled={remove.isPending}
+            accessibilityLabel="Delete"
+            style={({ pressed }) => [
+              {
+                flex: 1,
+                flexDirection: 'row',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: 5,
+                paddingVertical: 9,
+                borderRadius: radius.md,
+                backgroundColor: colors.dangerContainer,
+              },
+              pressed && { opacity: 0.9 },
+            ]}
+          >
+            {remove.isPending ? (
               <ActivityIndicator size="small" color={colors.danger} />
-            </View>
-          ) : (
-            <IconButton
-              name="delete-outline"
-              tone="danger"
-              accessibilityLabel="Delete"
-              onPress={confirmDelete}
-            />
-          )}
+            ) : (
+              <>
+                <Icon name="delete-outline" size={16} color={colors.danger} />
+                <Text style={{ fontFamily: fonts.semibold, fontSize: 12, color: colors.danger }}>
+                  Delete
+                </Text>
+              </>
+            )}
+          </Pressable>
         </View>
       </View>
 

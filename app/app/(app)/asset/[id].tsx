@@ -101,67 +101,188 @@ export default function AssetDetailScreen() {
         void Promise.all([assetQ.refetch(), typesQ.refetch()]);
       }}
     >
-      <View
-        style={{
-          flexDirection: 'row',
-          alignItems: 'center',
-          gap: space.md,
-          marginBottom: space.md,
-        }}
-      >
-        <AssetThumb
-          typeKey={asset.typeKey}
-          attachments={asset.attachments}
-          size="md"
-          tone="primary"
-        />
-        <View style={{ flex: 1, minWidth: 0 }}>
-          <Text style={typography.h2} numberOfLines={2}>
-            {asset.name}
-          </Text>
-          <Text style={[typography.caption, { marginTop: 2 }]} numberOfLines={1}>
-            {type?.name ?? asset.typeKey}
-            {asset.status ? ` · ${asset.status}` : ''}
-          </Text>
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', marginTop: space.xs }}>
-            <Chip label={asset.status} icon="flag" active />
-            {(asset.tags ?? []).slice(0, 3).map((t) => (
-              <Chip key={t} label={t} icon="label" />
-            ))}
+      <View style={{ marginBottom: space.md }}>
+        <View
+          style={{
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: space.md,
+          }}
+        >
+          <AssetThumb
+            typeKey={asset.typeKey}
+            attachments={asset.attachments}
+            size="md"
+            tone="primary"
+          />
+          <View style={{ flex: 1, minWidth: 0 }}>
+            <Text
+              style={[typography.h2, { fontSize: 20, lineHeight: 26 }]}
+              numberOfLines={2}
+              adjustsFontSizeToFit
+              minimumFontScale={0.85}
+            >
+              {asset.name}
+            </Text>
+            <Text style={[typography.caption, { marginTop: 2 }]} numberOfLines={1}>
+              {type?.name ?? asset.typeKey}
+            </Text>
           </View>
         </View>
 
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 2 }}>
+        <View
+          style={{
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: space.sm,
+            marginTop: space.md,
+          }}
+        >
           {files.some((f) => f.uri) ? (
-            <IconButton
-              name="visibility"
-              tone="primary"
-              accessibilityLabel="View"
+            <Pressable
               onPress={() => {
                 const idx = files.findIndex((f) => Boolean(f.uri));
                 openViewer(idx >= 0 ? idx : 0);
               }}
-            />
+              accessibilityLabel="View"
+              style={({ pressed }) => [
+                {
+                  flex: 1,
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  gap: 6,
+                  paddingVertical: 9,
+                  borderRadius: radius.md,
+                  backgroundColor: colors.primary,
+                },
+                pressed && { opacity: 0.9 },
+              ]}
+            >
+              <Icon name="visibility" size={17} color={colors.onPrimary} />
+              <Text style={{ fontFamily: fonts.semibold, fontSize: 13, color: colors.onPrimary }}>
+                View
+              </Text>
+            </Pressable>
           ) : null}
-          <IconButton
-            name="edit"
-            tone="muted"
-            accessibilityLabel="Edit"
+
+          <Pressable
             onPress={() => router.push(`/(app)/asset/edit/${asset._id}`)}
-          />
-          {remove.isPending ? (
-            <View style={{ width: 40, height: 40, alignItems: 'center', justifyContent: 'center' }}>
+            accessibilityLabel="Edit"
+            style={({ pressed }) => [
+              {
+                flex: 1,
+                flexDirection: 'row',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: 6,
+                paddingVertical: 9,
+                borderRadius: radius.md,
+                backgroundColor: colors.surface,
+                borderWidth: 1,
+                borderColor: colors.border,
+              },
+              pressed && { opacity: 0.9 },
+            ]}
+          >
+            <Icon name="edit" size={17} color={colors.primary} />
+            <Text style={{ fontFamily: fonts.semibold, fontSize: 13, color: colors.ink }}>
+              Edit
+            </Text>
+          </Pressable>
+
+          <Pressable
+            onPress={confirmDelete}
+            disabled={remove.isPending}
+            accessibilityLabel="Delete"
+            style={({ pressed }) => [
+              {
+                flex: 1,
+                flexDirection: 'row',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: 6,
+                paddingVertical: 9,
+                borderRadius: radius.md,
+                backgroundColor: colors.dangerContainer,
+              },
+              pressed && { opacity: 0.9 },
+            ]}
+          >
+            {remove.isPending ? (
               <ActivityIndicator size="small" color={colors.danger} />
-            </View>
-          ) : (
-            <IconButton
-              name="delete-outline"
-              tone="danger"
-              accessibilityLabel="Delete"
-              onPress={confirmDelete}
-            />
-          )}
+            ) : (
+              <>
+                <Icon name="delete-outline" size={17} color={colors.danger} />
+                <Text style={{ fontFamily: fonts.semibold, fontSize: 13, color: colors.danger }}>
+                  Delete
+                </Text>
+              </>
+            )}
+          </Pressable>
         </View>
+      </View>
+
+      <View
+        style={{
+          flexDirection: 'row',
+          flexWrap: 'wrap',
+          alignItems: 'center',
+          gap: space.xs,
+          marginBottom: space.md,
+        }}
+      >
+        <View
+          style={{
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: 5,
+            paddingHorizontal: 10,
+            paddingVertical: 5,
+            borderRadius: radius.full,
+            backgroundColor: colors.primary,
+          }}
+        >
+          <Icon name="flag" size={14} color={colors.onPrimary} />
+          <Text
+            style={{
+              fontFamily: fonts.semibold,
+              fontSize: 12,
+              color: colors.onPrimary,
+              textTransform: 'capitalize',
+            }}
+          >
+            {asset.status}
+          </Text>
+        </View>
+
+        {(asset.tags ?? []).slice(0, 5).map((t) => (
+          <View
+            key={t}
+            style={{
+              flexDirection: 'row',
+              alignItems: 'center',
+              gap: 5,
+              paddingHorizontal: 10,
+              paddingVertical: 5,
+              borderRadius: radius.full,
+              backgroundColor: colors.surface,
+              borderWidth: 1,
+              borderColor: colors.border,
+            }}
+          >
+            <Icon name="label" size={14} color={colors.primary} />
+            <Text
+              style={{
+                fontFamily: fonts.semibold,
+                fontSize: 12,
+                color: colors.ink,
+              }}
+            >
+              {t}
+            </Text>
+          </View>
+        ))}
       </View>
 
       <Card tone="primary">

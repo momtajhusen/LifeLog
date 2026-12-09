@@ -4,6 +4,7 @@ import { Image, Pressable, Switch, Text, View } from 'react-native';
 import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
 import type { Asset, AssetType, FieldDefinition } from '@/types/api';
+import { DatePickerField } from '@/components/DatePickerField';
 import { Icon, IconBubble } from '@/components/Icon';
 import { LandLocationField } from '@/components/LocationMapPicker';
 import { PhotoSourceSheet } from '@/components/PhotoSourceSheet';
@@ -621,6 +622,22 @@ export function DynamicAssetForm({ assetType, initial, submitLabel = 'Save', onS
                             />
                           );
                         }
+                        if (field.type === 'date') {
+                          return (
+                            <DatePickerField
+                              value={String(value ?? '')}
+                              onChange={onChange}
+                              placeholder={`Select ${field.label.toLowerCase()}`}
+                              title={field.label}
+                              allowClear={!field.required}
+                              error={
+                                (errors as Record<string, { message?: string }>)[
+                                  `cv_${field.key}`
+                                ]?.message
+                              }
+                            />
+                          );
+                        }
                         const paired = row.length > 1;
                         return (
                           <Field
@@ -637,15 +654,13 @@ export function DynamicAssetForm({ assetType, initial, submitLabel = 'Save', onS
                                 : 'default'
                             }
                             placeholder={
-                              field.type === 'date'
-                                ? 'YYYY-MM-DD'
-                                : field.type === 'area'
-                                  ? landUnit
-                                  : field.type === 'weight'
-                                    ? goldUnit
-                                    : field.type === 'money'
-                                      ? 'NPR'
-                                      : field.label
+                              field.type === 'area'
+                                ? landUnit
+                                : field.type === 'weight'
+                                  ? goldUnit
+                                  : field.type === 'money'
+                                    ? 'NPR'
+                                    : field.label
                             }
                             error={
                               (errors as Record<string, { message?: string }>)[
