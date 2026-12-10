@@ -130,15 +130,14 @@ export default function AssetDetailScreen() {
           </View>
         </View>
 
-        <View
-          style={{
-            flexDirection: 'row',
-            alignItems: 'center',
-            gap: space.sm,
-            marginTop: space.md,
-          }}
-        >
-          {files.some((f) => f.uri) ? (
+        {files.some((f) => f.uri) ? (
+          <View
+            style={{
+              flexDirection: 'row',
+              alignItems: 'center',
+              marginTop: space.md,
+            }}
+          >
             <Pressable
               onPress={() => {
                 const idx = files.findIndex((f) => Boolean(f.uri));
@@ -152,7 +151,7 @@ export default function AssetDetailScreen() {
                   alignItems: 'center',
                   justifyContent: 'center',
                   gap: 6,
-                  paddingVertical: 9,
+                  paddingVertical: 10,
                   borderRadius: radius.md,
                   backgroundColor: colors.primary,
                 },
@@ -161,66 +160,11 @@ export default function AssetDetailScreen() {
             >
               <Icon name="visibility" size={17} color={colors.onPrimary} />
               <Text style={{ fontFamily: fonts.semibold, fontSize: 13, color: colors.onPrimary }}>
-                View
+                View attachment
               </Text>
             </Pressable>
-          ) : null}
-
-          <Pressable
-            onPress={() => router.push(`/(app)/asset/edit/${asset._id}`)}
-            accessibilityLabel="Edit"
-            style={({ pressed }) => [
-              {
-                flex: 1,
-                flexDirection: 'row',
-                alignItems: 'center',
-                justifyContent: 'center',
-                gap: 6,
-                paddingVertical: 9,
-                borderRadius: radius.md,
-                backgroundColor: colors.surface,
-                borderWidth: 1,
-                borderColor: colors.border,
-              },
-              pressed && { opacity: 0.9 },
-            ]}
-          >
-            <Icon name="edit" size={17} color={colors.primary} />
-            <Text style={{ fontFamily: fonts.semibold, fontSize: 13, color: colors.ink }}>
-              Edit
-            </Text>
-          </Pressable>
-
-          <Pressable
-            onPress={confirmDelete}
-            disabled={remove.isPending}
-            accessibilityLabel="Delete"
-            style={({ pressed }) => [
-              {
-                flex: 1,
-                flexDirection: 'row',
-                alignItems: 'center',
-                justifyContent: 'center',
-                gap: 6,
-                paddingVertical: 9,
-                borderRadius: radius.md,
-                backgroundColor: colors.dangerContainer,
-              },
-              pressed && { opacity: 0.9 },
-            ]}
-          >
-            {remove.isPending ? (
-              <ActivityIndicator size="small" color={colors.danger} />
-            ) : (
-              <>
-                <Icon name="delete-outline" size={17} color={colors.danger} />
-                <Text style={{ fontFamily: fonts.semibold, fontSize: 13, color: colors.danger }}>
-                  Delete
-                </Text>
-              </>
-            )}
-          </Pressable>
-        </View>
+          </View>
+        ) : null}
       </View>
 
       <View
@@ -476,6 +420,61 @@ export default function AssetDetailScreen() {
           remove.mutate();
         }}
       />
+
+      <View style={{ gap: space.sm, marginTop: space.xl }}>
+        <Pressable
+          onPress={() => router.push(`/(app)/asset/edit/${asset._id}`)}
+          accessibilityLabel="Edit asset"
+          style={({ pressed }) => [
+            {
+              flexDirection: 'row',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: 8,
+              paddingVertical: 13,
+              borderRadius: radius.lg,
+              backgroundColor: colors.surface,
+              borderWidth: 1,
+              borderColor: colors.border,
+            },
+            pressed && { opacity: 0.9 },
+          ]}
+        >
+          <Icon name="edit" size={18} color={colors.primary} />
+          <Text style={{ fontFamily: fonts.bold, fontSize: 15, color: colors.ink }}>
+            Edit asset
+          </Text>
+        </Pressable>
+
+        <Pressable
+          onPress={confirmDelete}
+          disabled={remove.isPending}
+          accessibilityLabel="Delete asset"
+          style={({ pressed }) => [
+            {
+              flexDirection: 'row',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: 8,
+              paddingVertical: 13,
+              borderRadius: radius.lg,
+              backgroundColor: colors.dangerContainer,
+            },
+            pressed && { opacity: 0.9 },
+          ]}
+        >
+          {remove.isPending ? (
+            <ActivityIndicator size="small" color={colors.danger} />
+          ) : (
+            <>
+              <Icon name="delete-outline" size={18} color={colors.danger} />
+              <Text style={{ fontFamily: fonts.bold, fontSize: 15, color: colors.danger }}>
+                Delete asset
+              </Text>
+            </>
+          )}
+        </Pressable>
+      </View>
 
       <View style={{ height: space['2xl'] }} />
     </Screen>

@@ -1,8 +1,10 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
+  ActivityIndicator,
   FlatList,
   Image,
   Modal,
+  Platform,
   Pressable,
   ScrollView,
   Text,
@@ -11,6 +13,7 @@ import {
   type NativeSyntheticEvent,
   type LayoutChangeEvent,
 } from 'react-native';
+import { File } from 'expo-file-system';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { WebView } from 'react-native-webview';
 import { Icon } from '@/components/Icon';
@@ -18,6 +21,142 @@ import { fonts, radius, space, useTheme } from '@/theme';
 import type { VaultDocumentFile } from '@/types/api';
 import { isImageFile } from '@/utils/documentFiles';
 import { downloadVaultFile } from '@/utils/downloadFile';
+
+function buildPdfJsHtml(opts: { url?: string; base64?: string }): string {
+  const sourceJson = opts.base64
+    ? `{ data: Uint8Array.from(atob(${JSON.stringify(opts.base64)}), c => c.charCodeAt(0)) }`
+    : `{ url: ${JSON.stringify(opts.url ?? '')} }`;
+
+  return `<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=4.0, user-scalable=yes" />
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: #0B1220; color: #F8FAFC; font-family: -apple-system, BlinkMacSystemFont, sans-serif; min-height: 100%; }
+  #status { padding: 32px 16px; text-align: center; font-size: 14px; color: rgba(248,250,252,0.75); }
+  #pages { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 12px 8px 24px; }
+  canvas { display: block; width: 100%; height: auto; background: #fff; border-radius: 6px; box-shadow: 0 2px 12px rgba(0,0,0,0.45); }
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+</head>
+<body>
+<div id="status">Loading PDF...</div>
+<div id="pages"></div>
+<script>
+  (async function() {
+    const status = document.getElementById('status');
+    const container = document.getElementById('pages');
+    try {
+      if (!window.pdfjsLib) throw new Error('PDF viewer failed to load');
+      pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+      const pdf = await pdfjsLib.getDocument(${sourceJson}).promise;
+      status.style.display = 'none';
+      const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+      const targetWidth = Math.max(window.innerWidth - 16, 300);
+      for (let num = 1; num <= pdf.numPages; num++) {
+        const page = await pdf.getPage(num);
+        const unscaled = page.getViewport({ scale: 1 });
+        const scale = (targetWidth / unscaled.width) * dpr;
+        const viewport = page.getViewport({ scale });
+        const canvas = document.createElement('canvas');
+        canvas.width = viewport.width;
+        canvas.height = viewport.height;
+        container.appendChild(canvas);
+        const ctx = canvas.getContext('2d');
+        await page.render({ canvasContext: ctx, viewport }).promise;
+      }
+    } catch (err) {
+      status.textContent = 'Unable to preview PDF: ' + (err && err.message ? err.message : String(err));
+    }
+  })();
+</script>
+</body>
+</html>`;
+}
+
+function PdfPageView({ uri, width, height }: { uri: string; width: number; height: number }) {
+  const [base64, setBase64] = useState<string | null>(null);
+  const [loadingLocal, setLoadingLocal] = useState(false);
+
+  const isRemote = /^https?:\/\//i.test(uri);
+  const isDataUri = /^data:/i.test(uri);
+
+  useEffect(() => {
+    if (Platform.OS !== 'android' || isRemote) return;
+    if (isDataUri) {
+      const idx = uri.indexOf('base64,');
+      setBase64(idx >= 0 ? uri.slice(idx + 7) : null);
+      return;
+    }
+    let cancelled = false;
+    setLoadingLocal(true);
+    new File(uri)
+      .base64()
+      .then((b64) => {
+        if (!cancelled) setBase64(b64);
+      })
+      .catch(() => {
+        if (!cancelled) setBase64(null);
+      })
+      .finally(() => {
+        if (!cancelled) setLoadingLocal(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [uri, isRemote, isDataUri]);
+
+  const html = useMemo(() => {
+    if (Platform.OS !== 'android') return null;
+    if (isRemote) return buildPdfJsHtml({ url: uri });
+    if (base64) return buildPdfJsHtml({ base64 });
+    return null;
+  }, [uri, isRemote, base64]);
+
+  if (Platform.OS !== 'android') {
+    return (
+      <View style={{ width, height }}>
+        <WebView
+          source={{ uri }}
+          style={{ flex: 1, backgroundColor: '#0B1220' }}
+          originWhitelist={['*']}
+          allowFileAccess
+          allowFileAccessFromFileURLs
+          allowingReadAccessToURL={uri}
+          startInLoadingState
+          nestedScrollEnabled
+        />
+      </View>
+    );
+  }
+
+  if (loadingLocal || !html) {
+    return (
+      <View style={{ width, height, alignItems: 'center', justifyContent: 'center', backgroundColor: '#0B1220' }}>
+        <ActivityIndicator color="#F8FAFC" size="large" />
+      </View>
+    );
+  }
+
+  return (
+    <View style={{ width, height }}>
+      <WebView
+        source={{ html, baseUrl: isRemote ? uri : 'https://localhost' }}
+        style={{ flex: 1, backgroundColor: '#0B1220' }}
+        originWhitelist={['*']}
+        javaScriptEnabled
+        domStorageEnabled
+        mixedContentMode="always"
+        allowFileAccess
+        allowUniversalAccessFromFileURLs
+        startInLoadingState
+        nestedScrollEnabled
+      />
+    </View>
+  );
+}
 
 type Props = {
   visible: boolean;
@@ -118,20 +257,7 @@ export function DocumentViewerModal({
           </View>
         );
       }
-      return (
-        <View style={{ width: pageSize.width, height: pageSize.height }}>
-          <WebView
-            source={{ uri: item.uri }}
-            style={{ flex: 1, backgroundColor: '#0B1220' }}
-            originWhitelist={['*']}
-            allowFileAccess
-            allowFileAccessFromFileURLs
-            allowingReadAccessToURL={item.uri}
-            startInLoadingState
-            nestedScrollEnabled
-          />
-        </View>
-      );
+      return <PdfPageView uri={item.uri} width={pageSize.width} height={pageSize.height} />;
     },
     [pageSize.width, pageSize.height, colors.muted],
   );
